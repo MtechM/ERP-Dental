@@ -46,14 +46,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:generate": "prisma generate",
+    "db:generate": "node verify-deployment.cjs --prisma && prisma generate",
     "db:push": "prisma generate && prisma db push",
     "db:migrate": "prisma generate && prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "storage:migrate": "npx tsx scripts/migrate-storage.ts",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate",
+    "postinstall": "npm run db:generate",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -63,7 +63,10 @@
     "visual:compare": "playwright test -c playwright.visual.config.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "npm run test && npm run test:e2e",
-    "prepare": "husky"
+    "prepare": "husky",
+    "verify:source": "node verify-deployment.cjs --build",
+    "test:deployment-source": "node --test tests/deployment-source.node.cjs",
+    "prebuild": "npm run verify:source && npm run db:generate"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.4.0",

@@ -6,7 +6,7 @@ RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 # The schema and prisma.config.ts are here because postinstall runs
 # `prisma generate`.
-COPY package.json package-lock.json* prisma.config.ts ./
+COPY package.json package-lock.json* prisma.config.ts verify-deployment.cjs ./
 COPY prisma ./prisma/
 RUN npm ci
 
@@ -15,8 +15,7 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# The generated client (lib/generated, excluded from the build context).
-RUN npx prisma generate
+# The prebuild hook verifies source and regenerates the Prisma client.
 RUN npm run build
 
 # Stage 3: The Prisma CLI, for migrations in the runtime image (see below).
